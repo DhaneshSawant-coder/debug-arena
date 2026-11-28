@@ -9,6 +9,5 @@ services:
       - key: PORT
         value: 3000
       - key: ADMIN_PASSWORD
-        value: admin123
-      - key: GEMINI_API_KEY
-        sync: false
+        value: supernova@123
+

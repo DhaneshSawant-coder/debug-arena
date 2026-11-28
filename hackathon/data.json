@@ -90,5 +90,83 @@
     "geminiApiKey": "",
     "aiEnabled": true,
     "executionEngine": "auto"
+  },
+  "tournamentParticipants": {
+    "p_mvt4ndrj_f6xpd": {
+      "id": "p_mvt4ndrj_f6xpd",
+      "name": "1",
+      "team": "",
+      "createdAt": "11:23:11 AM 10/29/2026",
+      "lastActive": "11:47:50 AM 10/31/2026",
+      "lastHeartbeat": 1793696959938,
+      "rounds": [
+        {
+          "remaining": 586,
+          "running": false,
+          "started": true,
+          "submitted": true,
+          "expired": false,
+          "code": "# ROUND 01 // INITIALIZE\n# Fix all 10 beginner-level errors.\n\ndef calculate_total(price, quantity)\nsubtotal = price + quantity\ntax = subtotal * 18\ntotal = subtotal - tax\nreturn total\n\nitems = [\"keyboard\", \"mouse\", \"monitor\"]\nfor item in items\n    print(\"Item:\", item\n\nprint(\"Total:\", calculate_total(500, 2)\n",
+          "checks": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "lastResult": "ROUND SUBMITTED // 0/10 fixes locked in at 11:24:26 AM 10/29/2026.",
+          "submittedAt": "11:24:26 AM 10/29/2026"
+        },
+        {
+          "remaining": 597,
+          "running": false,
+          "started": true,
+          "submitted": true,
+          "expired": false,
+          "code": "# ROUND 02 // DEEP DEBUG\n# Fix all 10 beginner-level errors.\n\ndef find_even_numbers(numbers)\n    result = []\n    for number in numbers\n        if number % 2 = 0:\n            result.append(number)\n    return result\n\nscores = [12, 17, 20, 23, 28]\naverage = sum(scores) / len(score)\nprint(\"Even values:\", find_even_numbers(scores)\nprint(\"Average:\", average)\n",
+          "checks": [
+            false,
+            false,
+            false,
+            true,
+            true,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "lastResult": "ROUND SUBMITTED // Points Gained: +30 / 100 PTS (3/10 fixes locked in at 11:42:10 AM 10/31/2026).",
+          "submittedAt": "11:42:10 AM 10/31/2026"
+        },
+        {
+          "remaining": 458,
+          "running": false,
+          "started": true,
+          "submitted": true,
+          "expired": false,
+          "code": "def get_discount(total):\n    if total > 1000:\n        return total * 0.10   # 10% discount, not 10x\n    else:\n        return 0\n\norders = [450, 1200, 800, 1500]\ndiscounts = []\n\nfor order in orders:\n    discounts.append(get_discount(order))\n\nprint(\"Discounts:\", discounts)\nprint(\"Largest discount:\", max(discounts))",
+          "checks": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "lastResult": "ROUND SUBMITTED // Points Gained: +100 / 100 PTS (10/10 fixes locked in at 11:47:50 AM 10/31/2026).",
+          "submittedAt": "11:47:50 AM 10/31/2026"
+        }
+      ]
+    }
   }
 }

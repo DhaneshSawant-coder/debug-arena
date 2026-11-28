@@ -873,6 +873,130 @@ button { cursor: pointer; }
   border-color: var(--line);
   color: var(--muted);
 }
+.online-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9.5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 12px;
+  letter-spacing: 0.5px;
+}
+.online-pill.online {
+  background: #5cf0b315;
+  color: var(--green);
+  border: 1px solid #5cf0b355;
+}
+.online-pill.offline {
+  background: #8c9db812;
+  color: var(--muted);
+  border: 1px solid #8c9db833;
+}
+.online-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse 1.5s infinite;
+}
+.online-dot.offline {
+  background: var(--muted);
+  box-shadow: none;
+  animation: none;
+}
+.bug-mini-grid {
+  display: flex;
+  gap: 3px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.bug-mini-chip {
+  width: 17px;
+  height: 17px;
+  font-size: 8.5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: transform .12s, border-color .12s;
+  user-select: none;
+}
+.bug-mini-chip:hover {
+  transform: scale(1.3);
+  z-index: 2;
+}
+.bug-mini-chip.fixed {
+  background: #5cf0b322;
+  color: var(--green);
+  border: 1px solid #5cf0b377;
+}
+.bug-mini-chip.missed {
+  background: #ff718b26;
+  color: var(--red);
+  border: 1px solid #ff718b77;
+}
+.bug-mini-chip.pending {
+  background: #23334b44;
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.btn-missed {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid #ff718b66;
+  background: #ff718b18;
+  color: #ff9eb0;
+  cursor: pointer;
+  transition: .15s;
+}
+.btn-missed:hover {
+  background: #ff718b33;
+  border-color: #ff718b;
+  transform: translateY(-1px);
+}
+.btn-all-cleared {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 6px;
+  border: 1px solid #5cf0b355;
+  background: #5cf0b315;
+  color: var(--green);
+}
+.inspect-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.5px;
+}
+.inspect-badge.missed {
+  background: #ff718b24;
+  color: var(--red);
+  border: 1px solid #ff718b77;
+}
+.inspect-badge.fixed {
+  background: #5cf0b320;
+  color: var(--green);
+  border: 1px solid #5cf0b366;
+}
 .admin-form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -1205,6 +1329,7 @@ button { cursor: pointer; }
       </div>
       <div class="top-actions">
         <button class="btn" id="adminRefreshBtn">↻ Refresh Dashboard</button>
+        <button class="btn" id="openLeaderboardBtn">🏆 Live Leaderboard</button>
         <button class="btn primary" id="exportCsvBtn">📥 Export Results CSV</button>
         <button class="btn danger" id="clearDataBtn">🗑 Clear Data</button>
         <button class="btn" id="adminLogoutBtn" style="border-color:#ff718b55; color:#ff9eb0;">🔒 Logout Admin</button>
@@ -1214,6 +1339,7 @@ button { cursor: pointer; }
     <!-- METRICS SUMMARY -->
     <div class="admin-summary">
       <div class="admin-metric"><strong id="metricTotalParts">0</strong><span>PARTICIPANTS RECORDED</span></div>
+      <div class="admin-metric"><strong id="metricOnlineCount" style="color:var(--green);">0</strong><span>🟢 ONLINE NOW</span></div>
       <div class="admin-metric"><strong id="metricClearedStages">0</strong><span>STAGES CLEARED (10/10)</span></div>
       <div class="admin-metric"><strong id="metricTotalSubmissions">0</strong><span>STAGE SUBMISSIONS</span></div>
       <div class="admin-metric"><strong id="metricTotalFixes">0</strong><span>TARGET FIXES VALIDATED</span></div>
@@ -1224,9 +1350,9 @@ button { cursor: pointer; }
       <div class="panel-head">
         <div>
           <div class="panel-title">PARTICIPANT STAGE REPORT</div>
-          <div class="panel-sub">Real-time verification across Round 01, Round 02, and Round 03</div>
+          <div class="panel-sub">Real-time verification with missed bug breakdown — auto-refreshes every 3s</div>
         </div>
-        <span class="pill good">LIVE MONITOR</span>
+        <span class="pill good">🔴 LIVE MONITOR</span>
       </div>
       <div class="table-wrap">
         <table class="admin-table">
@@ -1234,10 +1360,10 @@ button { cursor: pointer; }
             <tr>
               <th>PARTICIPANT</th>
               <th>TEAM / COLLEGE</th>
-              <th>ROUND 01</th>
-              <th>ROUND 02</th>
-              <th>ROUND 03</th>
-              <th>TOTAL FIXES</th>
+              <th>ROUND 01 // INITIALIZE</th>
+              <th>ROUND 02 // DEEP DEBUG</th>
+              <th>ROUND 03 // FINAL FIX</th>
+              <th>TOTAL FIXES / SCORE</th>
               <th>LAST ACTIVE</th>
             </tr>
           </thead>
@@ -1303,136 +1429,96 @@ button { cursor: pointer; }
   </div>
 </div>
 
+<!-- LIVE LEADERBOARD MODAL -->
+<div class="modal-backdrop" id="leaderboardModal">
+  <div class="modal" style="max-width: 860px; width:95%;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:10px;">
+      <div>
+        <h3 style="margin:0; font-size:18px;">🏆 Live Tournament Leaderboard</h3>
+        <p style="margin:4px 0 0; font-size:11.5px; color:var(--muted);">Live participant rankings updated in real-time across all connected devices</p>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span class="live" style="padding:4px 9px; font-size:9.5px;"><span class="live-dot"></span> LIVE AUTO-SYNC (3s)</span>
+        <button class="btn" id="btnLeaderboardClose" style="padding:4px 10px; font-size:12px;">✕ Close</button>
+      </div>
+    </div>
+    <div class="table-wrap" style="max-height: 480px; overflow-y:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:60px;">RANK</th>
+            <th>PARTICIPANT</th>
+            <th>STATUS</th>
+            <th>ROUNDS CLEARED</th>
+            <th>TOTAL FIXES</th>
+            <th>SCORE</th>
+            <th>LAST ACTIVE</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardTableRows">
+          <tr><td colspan="7" class="empty">Loading leaderboard data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MISSED BUGS INSPECTOR MODAL -->
+<div class="modal-backdrop" id="missedBugsModal">
+  <div class="modal" style="max-width: 820px; width:95%;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; border-bottom:1px solid var(--line); padding-bottom:12px;">
+      <div>
+        <span class="pill warn" id="inspectRoundPill">ROUND 01</span>
+        <h3 id="inspectTitle" style="margin:6px 0 2px;">Missed Bugs Inspection</h3>
+        <p id="inspectSubtitle" style="margin:0; font-size:12px; color:var(--muted);">Participant: <strong id="inspectPartName" style="color:var(--cyan);">—</strong> · Team: <span id="inspectTeamName">—</span></p>
+      </div>
+      <button class="btn" id="btnInspectClose" style="padding:5px 12px; font-size:12px;">✕ Close</button>
+    </div>
+    <div id="inspectSummary" style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;"></div>
+    <div class="table-wrap" style="max-height: 420px; overflow-y:auto;">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width:85px;">STATUS</th>
+            <th style="width:90px;">TARGET</th>
+            <th>BUG TITLE & DESCRIPTION</th>
+            <th>EXPECTED FIX</th>
+          </tr>
+        </thead>
+        <tbody id="inspectBugRows"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <script>
 // ==========================================
-// CONFIGURATION & ROUND DEFINITIONS (PARTICIPANT)
+// CONFIGURATION & SERVER-AUTHORITATIVE STATE
 // ==========================================
 const ROUND_SECONDS = 10 * 60; // 10 minutes per round
-const STORE_KEY = 'debugArenaSuperNova_v4';
+const TOKEN_KEY = 'debugArenaToken_v1';
 
-const rounds = [
-  {
-    name: 'Initialize',
-    file: 'round_01_initialize.py',
-    sample: `# ROUND 01 // INITIALIZE
-# Fix all 10 beginner-level errors.
-
-def calculate_total(price, quantity)
-subtotal = price + quantity
-tax = subtotal * 18
-total = subtotal - tax
-return total
-
-items = ["keyboard", "mouse", "monitor"]
-for item in items
-    print("Item:", item
-
-print("Total:", calculate_total(500, 2)
-`,
-    checks: [
-      c => /def calculate_total\(price,\s*quantity\):/.test(c),
-      c => /subtotal\s*=\s*price\s*\*\s*quantity/.test(c),
-      c => /tax\s*=\s*subtotal\s*\*\s*0\.18/.test(c),
-      c => /total\s*=\s*subtotal\s*\+\s*tax/.test(c),
-      c => /for item in items:/.test(c),
-      c => /print\("Item:",\s*item\)/.test(c),
-      c => /print\("Total:",\s*calculate_total\(500,\s*2\)\)/.test(c),
-      c => /^ {4}return total$/m.test(c),
-      c => /^ {4}subtotal =/m.test(c),
-      c => /^ {4}tax =/m.test(c)
-    ]
-  },
-  {
-    name: 'Deep Debug',
-    file: 'round_02_deep_debug.py',
-    sample: `# ROUND 02 // DEEP DEBUG
-# Fix all 10 beginner-level errors.
-
-def find_even_numbers(numbers)
-    result = []
-    for number in numbers
-        if number % 2 = 0:
-            result.append(number)
-    return result
-
-scores = [12, 17, 20, 23, 28]
-average = sum(scores) / len(score)
-print("Even values:", find_even_numbers(scores)
-print("Average:", average)
-`,
-    checks: [
-      c => /def find_even_numbers\(numbers\):/.test(c),
-      c => /for number in numbers:/.test(c),
-      c => /if number % 2 == 0:/.test(c),
-      c => /^ {12}result\.append\(number\)$/m.test(c),
-      c => /^ {4}return result$/m.test(c),
-      c => /len\(scores\)/.test(c),
-      c => !/len\(score\)/.test(c),
-      c => /print\("Even values:",\s*find_even_numbers\(scores\)\)/.test(c),
-      c => /print\("Average:",\s*average\)/.test(c),
-      c => /average\s*=\s*sum\(scores\)\s*\/\s*len\(scores\)/.test(c)
-    ]
-  },
-  {
-    name: 'Final Fix',
-    file: 'round_03_final_fix.py',
-    sample: `# ROUND 03 // FINAL FIX
-# Fix all 10 beginner-level errors.
-
-def get_discount(total)
-    if total > 1000
-        return total * 10
-    else
-        return 0
-
-orders = [450, 1200, 800, 1500]
-discounts = []
-for order in orders
-    discounts.append(get_discount(order)
-
-print("Discounts:", discounts
-print("Largest discount:", max(discount))
-`,
-    checks: [
-      c => /def get_discount\(total\):/.test(c),
-      c => /if total > 1000:/.test(c),
-      c => /return total \* 0\.10/.test(c),
-      c => /^ {4}else:$/m.test(c),
-      c => /^ {8}return 0$/m.test(c),
-      c => /for order in orders:/.test(c),
-      c => /discounts\.append\(get_discount\(order\)\)/.test(c),
-      c => /print\("Discounts:",\s*discounts\)/.test(c),
-      c => /max\(discounts\)/.test(c),
-      c => /print\("Largest discount:",\s*max\(discounts\)\)/.test(c)
-    ]
-  }
+// Round metadata is loaded from the server (no validation checks or answers in client!)
+let rounds = [
+  { name: 'Initialize', file: 'round_01_initialize.py', sample: '' },
+  { name: 'Deep Debug', file: 'round_02_deep_debug.py', sample: '' },
+  { name: 'Final Fix', file: 'round_03_final_fix.py', sample: '' }
 ];
 
-// ==========================================
-// STATE & STORAGE
-// ==========================================
-let data = loadData();
+let arenaToken = localStorage.getItem(TOKEN_KEY) || '';
+let participant = null;
 let current = 0;
 let interval = null;
+let saveDebounce = null;
 let view = 'participant';
 let modalMode = 'register';
 let adminToken = sessionStorage.getItem('adminToken') || '';
 let serverAdminData = null;
+let leaderboardPollInterval = null;
+let adminPollInterval = null;
 
 const $ = id => document.getElementById(id);
 const editor = $('codeEditor');
-
-function loadData() {
-  try {
-    return JSON.parse(localStorage.getItem(STORE_KEY)) || { participants: {}, activeId: null };
-  } catch (e) {
-    return { participants: {}, activeId: null };
-  }
-}
-
-function saveData() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(data));
-}
 
 function stamp() {
   return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + new Date().toLocaleDateString();
@@ -1446,7 +1532,7 @@ function toast(msg) {
 }
 
 function getP() {
-  return data.activeId ? data.participants[data.activeId] : null;
+  return participant;
 }
 
 function freshRound() {
@@ -1463,13 +1549,41 @@ function freshRound() {
 }
 
 function ensureP() {
-  let p = getP();
-  if (p) {
-    while (p.rounds.length < 3) p.rounds.push(freshRound());
-    return p;
-  }
-  return null;
+  return participant;
 }
+
+async function arenaApi(url, method = 'GET', body = null) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json' }
+  };
+  if (arenaToken) opts.headers['x-arena-token'] = arenaToken;
+  if (body !== null) opts.body = JSON.stringify(body);
+  const res = await fetch(url, opts);
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401) {
+      arenaToken = '';
+      localStorage.removeItem(TOKEN_KEY);
+      participant = null;
+    }
+    throw new Error(json.error || json.message || 'Server request failed');
+  }
+  if (json.roundsMeta) rounds = json.roundsMeta;
+  if (json.participant) participant = json.participant;
+  return json;
+}
+
+// Heartbeat ping every 4s to track live online status on server
+setInterval(async () => {
+  if (!arenaToken || !participant) return;
+  try {
+    await fetch('/api/participant/heartbeat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-arena-token': arenaToken }
+    });
+  } catch (e) {}
+}, 4000);
 
 function stopTimer() {
   if (interval) {
@@ -1479,8 +1593,7 @@ function stopTimer() {
 }
 
 function activeRound() {
-  const p = ensureP();
-  return p ? p.rounds[current] : null;
+  return participant ? participant.rounds[current] : null;
 }
 
 // ==========================================
@@ -1508,7 +1621,7 @@ function hideModal() {
   $('modal').classList.remove('show');
 }
 
-$('modalPrimary').onclick = () => {
+$('modalPrimary').onclick = async () => {
   if (modalMode === 'advance') {
     hideModal();
     if (current < 2) {
@@ -1525,30 +1638,23 @@ $('modalPrimary').onclick = () => {
     return;
   }
   const team = $('teamName').value.trim();
-  let p = getP();
 
-  if (!p) {
-    const id = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
-    p = {
-      id,
-      name,
-      team,
-      createdAt: stamp(),
-      lastActive: stamp(),
-      rounds: [freshRound(), freshRound(), freshRound()]
-    };
-    data.participants[id] = p;
-    data.activeId = id;
-  } else {
-    p.name = name;
-    p.team = team;
-    p.lastActive = stamp();
+  const btn = $('modalPrimary');
+  btn.disabled = true;
+  try {
+    const resp = await arenaApi('/api/arena/register', 'POST', { name, team, token: arenaToken });
+    arenaToken = resp.token;
+    localStorage.setItem(TOKEN_KEY, arenaToken);
+    hideModal();
+    current = Math.max(0, participant.rounds.findIndex(r => !r.submitted));
+    if (current < 0) current = 2;
+    loadRound(current);
+    toast('Participant profile active: ' + participant.name);
+  } catch (err) {
+    toast(err.message || 'Could not register with server.');
+  } finally {
+    btn.disabled = false;
   }
-
-  saveData();
-  hideModal();
-  renderAll();
-  toast('Participant profile active: ' + p.name);
 };
 
 $('modalSecondary').onclick = hideModal;
@@ -1563,12 +1669,18 @@ function renderLines() {
   $('lineInfo').textContent = 'LINES: ' + lines;
 }
 
-editor.addEventListener('input', () => {
+function scheduleCodeSave() {
   const r = activeRound();
-  if (r && !r.submitted && !r.expired) {
-    r.code = editor.value;
-    saveData();
-  }
+  if (!r || r.submitted || r.expired || !arenaToken) return;
+  r.code = editor.value;
+  clearTimeout(saveDebounce);
+  saveDebounce = setTimeout(() => {
+    arenaApi('/api/arena/save-code', 'POST', { roundIndex: current, code: editor.value }).catch(() => {});
+  }, 700);
+}
+
+editor.addEventListener('input', () => {
+  scheduleCodeSave();
   renderLines();
 });
 
@@ -1583,6 +1695,7 @@ editor.addEventListener('keydown', e => {
     const end = editor.selectionEnd;
     editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
     editor.selectionStart = editor.selectionEnd = start + 4;
+    scheduleCodeSave();
     renderLines();
   }
 });
@@ -1606,7 +1719,7 @@ function loadRound(index) {
 
   current = index;
   const r = p.rounds[current];
-  if (!r.code) r.code = rounds[current].sample;
+  if (!r.code) r.code = rounds[current].sample || '';
 
   editor.value = r.code;
   $('challengeTitle').textContent = `ROUND 0${current + 1} / ${rounds[current].name.toUpperCase()}`;
@@ -1639,6 +1752,10 @@ function loadRound(index) {
   renderMission();
   renderRoundCards();
   updateTimerUI();
+
+  if (r.running && !r.expired && !r.submitted) {
+    runLocalCountdownTick();
+  }
 }
 
 function renderRoundCards() {
@@ -1733,7 +1850,7 @@ function renderMission() {
 }
 
 // ==========================================
-// COUNTDOWN TIMER
+// COUNTDOWN TIMER (SERVER-ENFORCED)
 // ==========================================
 function updateTimerUI() {
   const r = activeRound();
@@ -1753,7 +1870,28 @@ function updateTimerUI() {
   $('timeFill').style.width = pct + '%';
 }
 
-function startTimer() {
+function runLocalCountdownTick() {
+  stopTimer();
+  interval = setInterval(async () => {
+    const rr = activeRound();
+    if (!rr || !rr.running) {
+      stopTimer();
+      return;
+    }
+    rr.remaining = Math.max(0, rr.remaining - 1);
+    updateTimerUI();
+    if (rr.remaining === 0) {
+      stopTimer();
+      try {
+        await arenaApi('/api/arena/state', 'GET');
+      } catch (e) {}
+      loadRound(current);
+      toast('Time expired! Submit this round to record your stage score.');
+    }
+  }, 1000);
+}
+
+async function startTimer() {
   const p = ensureP();
   if (!p) {
     showModal('register');
@@ -1766,58 +1904,24 @@ function startTimer() {
   }
   if (r.running) return;
 
-  r.started = true;
-  r.running = true;
-  p.lastActive = stamp();
-  saveData();
-
-  $('startBtn').disabled = true;
-  $('startBtn').textContent = '● Round running';
-  $('roundState').textContent = 'IN PROGRESS';
-  $('roundState').className = 'pill';
-  $('timerBadge').textContent = 'LIVE';
-  $('timerBadge').className = 'pill';
-  $('timerState').textContent = 'COUNTDOWN ACTIVE';
-
-  interval = setInterval(() => {
-    const rr = activeRound();
-    if (!rr || !rr.running) {
-      stopTimer();
-      return;
-    }
-    rr.remaining = Math.max(0, rr.remaining - 1);
-    if (rr.remaining === 0) {
-      rr.running = false;
-      rr.expired = true;
-      stopTimer();
-      editor.disabled = true;
-      $('runBtn').disabled = true;
-      $('resetBtn').disabled = true;
-      $('startBtn').disabled = true;
-      $('timerState').textContent = 'TIME EXPIRED';
-      $('roundState').textContent = 'TIME EXPIRED';
-      $('roundState').className = 'pill bad';
-      $('timerBadge').textContent = 'EXPIRED';
-      $('timerBadge').className = 'pill bad';
-      toast('Time expired! Submit this round to record your stage score.');
-    }
-    p.lastActive = stamp();
-    saveData();
-    updateTimerUI();
-  }, 1000);
+  try {
+    await arenaApi('/api/arena/start', 'POST', { roundIndex: current });
+    loadRound(current);
+  } catch (err) {
+    toast(err.message || 'Could not start round.');
+  }
 }
 
-function pauseTimer() {
+async function pauseTimer() {
   const r = activeRound();
   if (r && r.running) {
-    r.running = false;
     stopTimer();
-    saveData();
-    $('startBtn').disabled = false;
-    $('startBtn').textContent = '▶ Resume round';
-    $('roundState').textContent = 'PAUSED';
-    $('roundState').className = 'pill warn';
-    $('timerState').textContent = 'STAGE PAUSED';
+    try {
+      await arenaApi('/api/arena/pause', 'POST', { roundIndex: current, code: editor.value });
+      loadRound(current);
+    } catch (err) {
+      toast(err.message || 'Could not pause round.');
+    }
   }
 }
 
@@ -1831,9 +1935,9 @@ $('startBtn').onclick = () => {
 };
 
 // ==========================================
-// ACTIONS: CHECK FIXES, SUBMIT, RESET, RUN
+// ACTIONS: CHECK FIXES, SUBMIT, RESET, RUN (ALL SERVER-SIDE)
 // ==========================================
-$('runBtn').onclick = () => {
+$('runBtn').onclick = async () => {
   const p = ensureP();
   const r = activeRound();
   if (!p) {
@@ -1849,31 +1953,31 @@ $('runBtn').onclick = () => {
     return;
   }
 
-  r.code = editor.value;
-  r.checks = rounds[current].checks.map(fn => {
-    try { return !!fn(editor.value); } catch (e) { return false; }
-  });
-
-  const count = r.checks.filter(Boolean).length;
-  const points = count * 10;
-
-  if (count === 10) {
-    r.lastResult = `★ ALL 10 TARGET FIXES VALIDATED!\nPoints Gained: +100 PTS (10/10 bugs fixed)\nStatus: 100% Cleared\nAll errors have been resolved. You can now click "Submit round" to lock in your score and unlock Round 0${current + 2}.`;
-    $('result').className = 'result good';
-  } else {
-    r.lastResult = `VALIDATION RESULT: ${count}/10 fixes detected.\nPoints Gained: +${points} / 100 PTS\nStatus: ${10 - count} bug(s) remaining.\n\n(Competition mode: specific bug hints are hidden. Inspect your code carefully.)`;
-    $('result').className = 'result bad';
+  const btn = $('runBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Checking...';
+  try {
+    const resp = await arenaApi('/api/arena/check', 'POST', {
+      roundIndex: current,
+      code: editor.value
+    });
+    const updatedR = activeRound();
+    $('result').className = 'result ' + (resp.count === 10 ? 'good' : 'bad');
+    $('result').textContent = updatedR.lastResult;
+    renderTracker();
+    renderChecks();
+    renderMission();
+  } catch (err) {
+    toast(err.message || 'Validation failed.');
+    await arenaApi('/api/arena/state', 'GET').catch(() => {});
+    loadRound(current);
+  } finally {
+    btn.disabled = activeRound()?.submitted || activeRound()?.expired || false;
+    btn.textContent = '★ Check fixes';
   }
-
-  $('result').textContent = r.lastResult;
-  p.lastActive = stamp();
-  saveData();
-  renderTracker();
-  renderChecks();
-  renderMission();
 };
 
-$('submitBtn').onclick = () => {
+$('submitBtn').onclick = async () => {
   const p = ensureP();
   const r = activeRound();
   if (!p) {
@@ -1889,50 +1993,45 @@ $('submitBtn').onclick = () => {
     return;
   }
 
-  pauseTimer();
-  r.code = editor.value;
-  r.checks = rounds[current].checks.map(fn => {
-    try { return !!fn(editor.value); } catch (e) { return false; }
-  });
-
-  const count = r.checks.filter(Boolean).length;
-  const points = count * 10;
-  r.submitted = true;
-  r.running = false;
-  r.submittedAt = stamp();
-  r.lastResult = `ROUND SUBMITTED // Points Gained: +${points} / 100 PTS (${count}/10 fixes locked in at ${r.submittedAt}).`;
-
-  p.lastActive = stamp();
-  saveData();
   stopTimer();
+  const btn = $('submitBtn');
+  btn.disabled = true;
+  try {
+    const resp = await arenaApi('/api/arena/submit', 'POST', {
+      roundIndex: current,
+      code: editor.value
+    });
+    const count = resp.count;
+    const points = resp.points;
 
-  $('modalTitle').textContent = count === 10 ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted';
-  $('modalText').textContent = `Points Gained: +${points} / 100 PTS (${count}/10 fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 competition rounds!'}`;
-  $('participantName').value = p.name;
-  $('teamName').value = p.team || '';
-  $('modalSecondary').style.display = 'none';
-  $('modalPrimary').textContent = current < 2 ? 'Continue to Next Round' : 'View Tournament Results';
-  modalMode = 'advance';
-  $('modal').classList.add('show');
+    $('modalTitle').textContent = count === 10 ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted';
+    $('modalText').textContent = `Points Gained: +${points} / 100 PTS (${count}/10 fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 competition rounds!'}`;
+    $('participantName').value = participant.name;
+    $('teamName').value = participant.team || '';
+    $('modalSecondary').style.display = 'none';
+    $('modalPrimary').textContent = current < 2 ? 'Continue to Next Round' : 'View Tournament Results';
+    modalMode = 'advance';
+    $('modal').classList.add('show');
 
-  loadRound(current);
+    loadRound(current);
+  } catch (err) {
+    toast(err.message || 'Could not submit round.');
+    btn.disabled = false;
+  }
 };
 
-$('resetBtn').onclick = () => {
+$('resetBtn').onclick = async () => {
   const r = activeRound();
-  if (r.submitted || r.expired) return;
+  if (!r || r.submitted || r.expired) return;
   if (!confirm('Reset this round to original starter code? Any changes will be cleared.')) return;
 
-  editor.value = rounds[current].sample;
-  r.code = editor.value;
-  r.checks = Array(10).fill(false);
-  r.lastResult = 'Starter code restored. Fixes reset for this round.';
-  saveData();
-  renderLines();
-  renderTracker();
-  renderChecks();
-  $('result').textContent = r.lastResult;
-  $('result').className = 'result';
+  try {
+    await arenaApi('/api/arena/reset', 'POST', { roundIndex: current });
+    loadRound(current);
+    toast('Starter code restored.');
+  } catch (err) {
+    toast(err.message || 'Reset failed.');
+  }
 };
 
 $('copyBtn').onclick = async () => {
@@ -1947,36 +2046,32 @@ $('copyBtn').onclick = async () => {
 };
 
 $('serverRunBtn').onclick = async () => {
+  if (!arenaToken) {
+    showModal('register');
+    return;
+  }
   const btn = $('serverRunBtn');
   btn.disabled = true;
   btn.textContent = '⏳ Executing...';
 
   try {
-    const res = await fetch('/api/admin/run-test', {
+    const res = await fetch('/api/arena/run', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        code: editor.value,
-        language: 'python'
-      })
+      headers: { 'Content-Type': 'application/json', 'x-arena-token': arenaToken },
+      body: JSON.stringify({ roundIndex: current, code: editor.value })
     });
 
-    if (res.ok) {
-      const data = await res.json();
-      if (data.ok) {
-        $('result').className = 'result good';
-        $('result').textContent = `▶ RUNTIME OUTPUT (Execution Engine):\n-----------------------------------\n${data.output || '(No console output generated)'}`;
-      } else {
-        $('result').className = 'result bad';
-        $('result').textContent = `❌ EXECUTION ERROR:\n-----------------------------------\n${data.message || 'Execution failed'}`;
-      }
+    const d = await res.json().catch(() => ({}));
+    if (res.ok && d.ok) {
+      $('result').className = 'result good';
+      $('result').textContent = `▶ RUNTIME OUTPUT (Execution Engine):\n-----------------------------------\n${d.output || '(No console output generated)'}`;
     } else {
-      $('result').className = 'result';
-      $('result').textContent = 'Server runner endpoint not reachable. In-browser static verification active via ★ Check fixes.';
+      $('result').className = 'result bad';
+      $('result').textContent = `❌ EXECUTION ERROR:\n-----------------------------------\n${d.message || d.error || 'Execution failed'}`;
     }
   } catch (err) {
-    $('result').className = 'result';
-    $('result').textContent = 'Server runner offline. Instant in-browser static verification is active via ★ Check fixes.';
+    $('result').className = 'result bad';
+    $('result').textContent = 'Server runner not reachable.';
   } finally {
     btn.disabled = false;
     btn.textContent = '▶ Test Run (Output)';
@@ -2061,6 +2156,8 @@ function switchToAdmin() {
   $('adminView').classList.add('active');
   $('adminToggleBtn').textContent = '← Participant View';
   fetchAdminData();
+  if (adminPollInterval) clearInterval(adminPollInterval);
+  adminPollInterval = setInterval(fetchAdminData, 3000);
 }
 
 function switchToParticipant() {
@@ -2068,6 +2165,10 @@ function switchToParticipant() {
   $('adminView').classList.remove('active');
   $('participantView').classList.remove('hidden');
   $('adminToggleBtn').textContent = '🔐 Admin Console ↗';
+  if (adminPollInterval) {
+    clearInterval(adminPollInterval);
+    adminPollInterval = null;
+  }
   renderAll();
 }
 
@@ -2097,14 +2198,13 @@ async function adminFetch(url, options = {}) {
 }
 
 async function fetchAdminData() {
-  data = loadData();
   try {
-    const res = await adminFetch('/api/admin/data');
+    const res = await adminFetch('/api/admin/arena-data');
     if (res.ok) {
       serverAdminData = await res.json();
     }
   } catch (e) {
-    // Backend offline or local demo mode
+    // Backend offline
   }
   renderAdminDashboard();
 }
@@ -2114,13 +2214,84 @@ $('adminRefreshBtn').onclick = () => {
   toast('Admin dashboard refreshed.');
 };
 
+function showMissedBugsModal(participantId, roundIdx) {
+  const p = serverAdminData?.tournamentParticipants?.find(x => x.id === participantId);
+  if (!p) {
+    toast('Participant record not found.');
+    return;
+  }
+
+  const roundName = rounds[roundIdx]?.name || `Round 0${roundIdx + 1}`;
+  const r = p.rounds?.[roundIdx] || freshRound();
+  const checks = r.checks || Array(10).fill(false);
+  const fixedCount = checks.filter(Boolean).length;
+  const missedCount = 10 - fixedCount;
+  const bugDefs = serverAdminData?.bugDefinitions?.[roundIdx] || [];
+
+  $('inspectRoundPill').textContent = `ROUND 0${roundIdx + 1} // ${roundName.toUpperCase()}`;
+  $('inspectTitle').textContent = `Missed Bugs & Fix Inspection`;
+  $('inspectPartName').textContent = p.name;
+  $('inspectTeamName').textContent = p.team || 'No team';
+
+  // Summary chips
+  $('inspectSummary').innerHTML = `
+    <div style="background:#ff718b14; border:1px solid #ff718b55; border-radius:8px; padding:8px 14px;">
+      <span style="font-size:10px; color:#ff9eb0; font-family:'JetBrains Mono';">MISSED BUGS</span>
+      <div style="font-size:18px; font-weight:800; color:var(--red);">${missedCount} / 10</div>
+    </div>
+    <div style="background:#5cf0b314; border:1px solid #5cf0b355; border-radius:8px; padding:8px 14px;">
+      <span style="font-size:10px; color:#5cf0b3; font-family:'JetBrains Mono';">VALIDATED FIXES</span>
+      <div style="font-size:18px; font-weight:800; color:var(--green);">${fixedCount} / 10</div>
+    </div>
+    <div style="background:#23334b33; border:1px solid var(--line); border-radius:8px; padding:8px 14px;">
+      <span style="font-size:10px; color:var(--muted); font-family:'JetBrains Mono';">STAGE SCORE</span>
+      <div style="font-size:18px; font-weight:800; color:var(--cyan);">${fixedCount * 10} / 100 PTS</div>
+    </div>
+  `;
+
+  const tbody = $('inspectBugRows');
+  tbody.innerHTML = '';
+
+  bugDefs.forEach((bug, i) => {
+    const isFixed = !!checks[i];
+    const tr = document.createElement('tr');
+    tr.style.background = isFixed ? 'transparent' : '#ff718b08';
+
+    const statusBadge = isFixed
+      ? `<span class="inspect-badge fixed">✓ FIXED (+10)</span>`
+      : `<span class="inspect-badge missed">✗ MISSED (0 PTS)</span>`;
+
+    tr.innerHTML = `
+      <td>${statusBadge}</td>
+      <td><span style="font-family:'JetBrains Mono'; font-weight:700; color:${isFixed ? 'var(--green)' : 'var(--red)'};">Target ${String(i + 1).padStart(2, '0')}</span></td>
+      <td>
+        <strong style="color:${isFixed ? '#dce8f8' : '#ffa4b5'};">${escapeHtml(bug.title)}</strong><br>
+        <span style="font-size:11.5px; color:${isFixed ? 'var(--muted)' : '#ffccd5'};">${escapeHtml(bug.desc)}</span>
+      </td>
+      <td>
+        <code style="font-size:10.5px; font-family:'JetBrains Mono'; color:${isFixed ? 'var(--green)' : 'var(--cyan)'}; background:#08101e; padding:3px 6px; border-radius:4px; border:1px solid var(--line); display:inline-block;">${escapeHtml(bug.expected)}</code>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  $('missedBugsModal').classList.add('show');
+}
+
+$('btnInspectClose').onclick = () => {
+  $('missedBugsModal').classList.remove('show');
+};
+
 function renderAdminDashboard() {
-  const ps = Object.values(data.participants || {});
+  let ps = serverAdminData?.tournamentParticipants || [];
+
   const cleared = ps.reduce((acc, p) => acc + (p.rounds || []).filter(r => r.submitted && (r.checks || []).filter(Boolean).length === 10).length, 0);
   const subs = ps.reduce((acc, p) => acc + (p.rounds || []).filter(r => r.submitted).length, 0);
   const totalFixes = ps.reduce((acc, p) => acc + (p.rounds || []).reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0), 0);
+  const onlineCount = ps.filter(p => p.isOnline).length;
 
   $('metricTotalParts').textContent = ps.length;
+  if ($('metricOnlineCount')) $('metricOnlineCount').textContent = onlineCount;
   $('metricClearedStages').textContent = cleared;
   $('metricTotalSubmissions').textContent = subs;
   $('metricTotalFixes').textContent = totalFixes;
@@ -2134,39 +2305,137 @@ function renderAdminDashboard() {
   tbody.innerHTML = '';
 
   if (!ps.length) {
-    tbody.innerHTML = '<tr><td colspan="7" class="empty">No participant records found. Register a participant and start a round to see records.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No participant records found. Participants logging in from different devices will appear here live.</td></tr>';
     return;
   }
 
-  ps.sort((a, b) => (b.lastActive || '').localeCompare(a.lastActive || '')).forEach(p => {
+  ps.sort((a, b) => {
+    if ((b.isOnline ? 1 : 0) !== (a.isOnline ? 1 : 0)) return (b.isOnline ? 1 : 0) - (a.isOnline ? 1 : 0);
+    const fixesB = (b.rounds || []).reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0);
+    const fixesA = (a.rounds || []).reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0);
+    if (fixesB !== fixesA) return fixesB - fixesA;
+    return (b.lastActive || '').localeCompare(a.lastActive || '');
+  }).forEach(p => {
     const tr = document.createElement('tr');
     let rHtml = '';
 
     for (let i = 0; i < 3; i++) {
       const r = p.rounds?.[i] || freshRound();
-      const n = (r.checks || []).filter(Boolean).length;
+      const checks = r.checks || Array(10).fill(false);
+      const n = checks.filter(Boolean).length;
+      const missedCount = 10 - n;
       const isCleared = r.submitted && n === 10;
-      const statusText = isCleared ? 'CLEARED' : r.submitted ? 'SUBMITTED' : r.running ? 'RUNNING' : 'PENDING';
-      const statusClass = isCleared ? '' : 'pending';
+      const statusText = isCleared ? 'CLEARED' : r.submitted ? 'SUBMITTED' : r.running ? 'RUNNING' : r.started ? 'STARTED' : 'PENDING';
+      const statusClass = isCleared ? '' : r.submitted ? 'warn' : 'pending';
+
+      // 10 Mini Bug Chips
+      let chipsHtml = '<div class="bug-mini-grid">';
+      for (let c = 0; c < 10; c++) {
+        const isFix = !!checks[c];
+        const bugMeta = serverAdminData?.bugDefinitions?.[i]?.[c];
+        const chipClass = isFix ? 'fixed' : (r.started || r.submitted) ? 'missed' : 'pending';
+        const tooltip = bugMeta ? `Target ${c+1}: ${bugMeta.title} (${isFix ? 'Fixed ✓' : 'Missed ✗'})` : `Bug ${c+1}`;
+        chipsHtml += `<span class="bug-mini-chip ${chipClass}" title="${escapeHtml(tooltip)}" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">${c + 1}</span>`;
+      }
+      chipsHtml += '</div>';
+
+      let actionHtml = '';
+      if ((r.started || r.submitted) && missedCount > 0) {
+        actionHtml = `<button class="btn-missed" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">🔍 View Missed (${missedCount})</button>`;
+      } else if (isCleared) {
+        actionHtml = `<div class="btn-all-cleared" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">★ 10/10 Perfect</div>`;
+      }
 
       rHtml += `<td>
-        <span class="stage-status ${statusClass}">${statusText}</span><br>
-        <span style="color:var(--muted); font-size:10px;">${n}/10 fixes</span>
+        <span class="stage-status ${statusClass}">${statusText}</span>
+        <span style="color:var(--muted); font-size:10.5px; margin-left:5px;">${n}/10 fixes</span>
+        ${chipsHtml}
+        ${actionHtml}
       </td>`;
     }
 
     const pFixes = (p.rounds || []).reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0);
+    const onlineBadge = p.isOnline
+      ? `<span class="online-pill online"><span class="online-dot"></span> ONLINE</span>`
+      : `<span class="online-pill offline"><span class="online-dot offline"></span> OFFLINE</span>`;
 
     tr.innerHTML = `
-      <td><strong>${escapeHtml(p.name)}</strong></td>
+      <td>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <strong>${escapeHtml(p.name)}</strong>
+          ${onlineBadge}
+        </div>
+      </td>
       <td>${escapeHtml(p.team || '—')}</td>
       ${rHtml}
-      <td><strong style="color:var(--cyan)">${pFixes} / 30</strong></td>
+      <td><strong style="color:var(--cyan); font-size:13px;">${pFixes} / 30</strong><br><small style="color:var(--green);">${pFixes * 10} PTS</small></td>
       <td><span style="color:var(--muted); font-size:10px;">${escapeHtml(p.lastActive || '—')}</span></td>
     `;
     tbody.appendChild(tr);
   });
 }
+
+// Live Leaderboard Modal Handling
+async function fetchLeaderboardData() {
+  if (!adminToken) return;
+  try {
+    const res = await adminFetch('/api/leaderboard');
+    if (res.ok) {
+      const resp = await res.json();
+      renderLeaderboardModal(resp.leaderboard || []);
+    }
+  } catch (e) {}
+}
+
+function renderLeaderboardModal(list) {
+  const tbody = $('leaderboardTableRows');
+  if (!tbody) return;
+  tbody.innerHTML = '';
+  if (!list.length) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No participants registered yet.</td></tr>';
+    return;
+  }
+  list.forEach((p, idx) => {
+    const tr = document.createElement('tr');
+    const rank = idx === 0 ? '🥇 1' : idx === 1 ? '🥈 2' : idx === 2 ? '🥉 3' : `#${idx + 1}`;
+    const onlineBadge = p.isOnline
+      ? `<span class="online-pill online"><span class="online-dot"></span> ONLINE</span>`
+      : `<span class="online-pill offline"><span class="online-dot offline"></span> OFFLINE</span>`;
+
+    tr.innerHTML = `
+      <td><strong>${rank}</strong></td>
+      <td><strong>${escapeHtml(p.name)}</strong><br><small style="color:var(--muted);">${escapeHtml(p.team || '—')}</small></td>
+      <td>${onlineBadge}</td>
+      <td><span class="stage-status ${p.clearedRounds === 3 ? '' : 'pending'}">${p.clearedRounds} / 3 CLEARED</span></td>
+      <td><strong style="color:var(--cyan);">${p.totalFixes} / 30</strong></td>
+      <td><strong style="color:var(--green); font-size:13.5px;">${p.totalPoints || p.totalFixes * 10} PTS</strong></td>
+      <td><small style="color:var(--muted);">${escapeHtml(p.lastActive || '—')}</small></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+$('openLeaderboardBtn').onclick = () => {
+  if (!adminToken) {
+    toast('Admin access required to view the leaderboard.');
+    $('adminPasswordInput').value = '';
+    $('adminLoginModal').classList.add('show');
+    $('adminPasswordInput').focus();
+    return;
+  }
+  $('leaderboardModal').classList.add('show');
+  fetchLeaderboardData();
+  if (leaderboardPollInterval) clearInterval(leaderboardPollInterval);
+  leaderboardPollInterval = setInterval(fetchLeaderboardData, 3000);
+};
+
+$('btnLeaderboardClose').onclick = () => {
+  $('leaderboardModal').classList.remove('show');
+  if (leaderboardPollInterval) {
+    clearInterval(leaderboardPollInterval);
+    leaderboardPollInterval = null;
+  }
+};
 
 // Execution Settings
 $('btnSaveEngineSettings').onclick = async () => {
@@ -2209,21 +2478,45 @@ $('btnPingEngine').onclick = async () => {
 
 // Export CSV
 $('exportCsvBtn').onclick = () => {
-  const ps = Object.values(data.participants || {});
+  let ps = serverAdminData?.tournamentParticipants || [];
+
   const rows = [
-    ['Participant', 'Team/College', 'Round 1 Status', 'Round 1 Fixes', 'Round 2 Status', 'Round 2 Fixes', 'Round 3 Status', 'Round 3 Fixes', 'Total Fixes', 'Last Active']
+    [
+      'Participant', 'Team/College', 'Online Status',
+      'Round 1 Status', 'Round 1 Fixes', 'Round 1 Missed Bugs',
+      'Round 2 Status', 'Round 2 Fixes', 'Round 2 Missed Bugs',
+      'Round 3 Status', 'Round 3 Fixes', 'Round 3 Missed Bugs',
+      'Total Fixes', 'Total Score', 'Last Active'
+    ]
   ];
 
   ps.forEach(p => {
     const rr = p.rounds || [];
+    const rData = [];
+    for (let i = 0; i < 3; i++) {
+      const r = rr[i] || freshRound();
+      const checks = r.checks || Array(10).fill(false);
+      const missedBugs = [];
+      checks.forEach((isFixed, bIdx) => {
+        const bDef = serverAdminData?.bugDefinitions?.[i]?.[bIdx];
+        if (!isFixed && bDef) {
+          missedBugs.push(`Target ${bIdx + 1}: ${bDef.title}`);
+        }
+      });
+      rData.push(
+        r.submitted ? 'Submitted' : r.expired ? 'Expired' : r.started ? 'Started' : 'Not started',
+        checks.filter(Boolean).length + '/10',
+        missedBugs.length ? missedBugs.join('; ') : 'None (10/10 Cleared)'
+      );
+    }
+    const totalFixes = rr.reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0);
     const row = [
       p.name,
       p.team || '',
-      ...rr.flatMap(r => [
-        r.submitted ? 'Submitted' : r.expired ? 'Expired' : r.started ? 'Started' : 'Not started',
-        (r.checks || []).filter(Boolean).length + '/10'
-      ]),
-      rr.reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0) + '/30',
+      p.isOnline ? 'Online' : 'Offline',
+      ...rData,
+      totalFixes + '/30',
+      (totalFixes * 10) + ' PTS',
       p.lastActive || ''
     ];
     rows.push(row);
@@ -2240,15 +2533,20 @@ $('exportCsvBtn').onclick = () => {
 };
 
 // Clear Data
-$('clearDataBtn').onclick = () => {
+$('clearDataBtn').onclick = async () => {
   if (!confirm('Are you sure you want to clear all participant tournament data? This cannot be undone.')) return;
   stopTimer();
-  localStorage.removeItem(STORE_KEY);
-  data = { participants: {}, activeId: null };
+  localStorage.removeItem(TOKEN_KEY);
+  arenaToken = '';
+  participant = null;
   current = 0;
-  editor.value = rounds[0].sample;
-  renderAdminDashboard();
-  loadRound(0);
+  editor.value = rounds[0]?.sample || '';
+  if (adminToken) {
+    try {
+      await adminFetch('/api/admin/clear-tournament', { method: 'POST' });
+    } catch (e) {}
+  }
+  await fetchAdminData();
   toast('All tournament participant data cleared.');
 };
 
@@ -2260,39 +2558,46 @@ function renderAll() {
   if (p) {
     loadRound(current);
   } else {
-    editor.value = rounds[0].sample;
+    editor.value = rounds[0]?.sample || '';
     renderLines();
     showModal('register');
   }
 }
 
 window.addEventListener('beforeunload', () => {
-  const p = getP();
-  if (p) {
-    p.rounds.forEach(r => { if (r.running) r.running = false; });
-    saveData();
+  if (arenaToken && participant) {
+    const r = activeRound();
+    if (r && r.running) {
+      navigator.sendBeacon && fetch('/api/arena/pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-arena-token': arenaToken },
+        body: JSON.stringify({ roundIndex: current, code: editor.value }),
+        keepalive: true
+      }).catch(() => {});
+    }
   }
 });
 
-(function init() {
-  const p = ensureP();
-  if (p) {
-    const runningIndex = p.rounds.findIndex(r => r.running);
-    if (runningIndex >= 0) {
-      p.rounds[runningIndex].running = false;
-      p.rounds[runningIndex].started = true;
-      p.lastActive = stamp();
-      saveData();
-      toast('Timer paused on reload. Resume when ready.');
+(async function init() {
+  if (arenaToken) {
+    try {
+      await arenaApi('/api/arena/state', 'GET');
+      current = Math.max(0, participant.rounds.findIndex(r => !r.submitted));
+      if (current < 0) current = 2;
+      loadRound(current);
+      return;
+    } catch (e) {
+      arenaToken = '';
+      localStorage.removeItem(TOKEN_KEY);
+      participant = null;
     }
-    current = Math.max(0, p.rounds.findIndex(r => !r.submitted));
-    if (current < 0) current = 2;
-    loadRound(current);
-  } else {
-    editor.value = rounds[0].sample;
-    renderLines();
-    showModal('register');
   }
+  try {
+    await arenaApi('/api/arena/rounds', 'GET');
+  } catch (e) {}
+  editor.value = rounds[0]?.sample || '';
+  renderLines();
+  showModal('register');
 })();
 </script>
 </body>
