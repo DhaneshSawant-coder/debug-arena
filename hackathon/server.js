@@ -541,36 +541,119 @@ print("PROGRAM TERMINATED")
     ]
   },
   {
-    name: 'Final Fix',
-    file: 'round_03_final_fix.py',
-    sample: `# ROUND 03 // FINAL FIX
-# Fix all 10 beginner-level errors.
+    name: 'Library System',
+    file: 'round_03_library_system.py',
+    sample: `# Library Management System
 
-def get_discount(total)
-    if total > 1000
-        return total * 10
-    else
-        return 0
+print("WELCOME TO CITY LIBRARY"
 
-orders = [450, 1200, 800, 1500]
-discounts = []
-for order in orders
-    discounts.append(get_discount(order)
+books = [
+    "Python Programming",
+    "Data Science",
+    "Artificial Intelligence",
+    "Web Development"
+]
 
-print("Discounts:", discounts
-print("Largest discount:", max(discount))
+borrowed_books = []
+
+def display_books()
+    print("\\nAVAILABLE BOOKS")
+
+    for book in book:
+        print(book)
+
+def add_book():
+    new_book = input("Enter new book name: ")
+
+    books.append(new_books)
+
+    print("Book added successfully"
+
+def borrow_book()
+    book_name = input("Enter book name to borrow: ")
+
+    if book_name in books
+        books.remove(book_name)
+        borrowed_books.append(book_names)
+        print("Book borrowed successfully")
+
+    else:
+        print("Book not available")
+
+def return_book():
+    book_name = input("Enter book name to return: ")
+
+    if book_name in borrowed_books
+        borrowed_books.remove(book_name)
+        books.remove(book_name)
+        print("Book returned successfully")
+
+    else:
+        print("This book was not borrowed")
+
+def show_borrowed()
+    print("\\nBORROWED BOOKS")
+
+    if len(borrowed_books) = 0:
+        print("No borrowed books")
+    else:
+        for book in borrowed_books:
+            print(book)
+
+def main():
+    while True
+        print("\\nLIBRARY MENU")
+        print("1. Display Books")
+        print("2. Add Book")
+        print("3. Borrow Book")
+        print("4. Return Book")
+        print("5. Show Borrowed Books")
+        print("6. Exit")
+
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            display_books()
+
+        elif choice == "2":
+            add_book()
+
+        elif choice == "3":
+            borrow_book()
+
+        elif choice == "4":
+            return_book()
+
+        elif choice == "5":
+            show_borrowed()
+
+        elif choice == "6"
+            print("Thank you for visiting")
+            break
+
+        else:
+            print("Invalid option")
+
+main()
+
+print("LIBRARY SYSTEM CLOSED"
 `,
     checks: [
-      c => /def get_discount\(total\):/.test(c),
-      c => /if total > 1000:/.test(c),
-      c => /return total \* 0\.10/.test(c),
-      c => /^ {4}else:$/m.test(c),
-      c => /^ {8}return 0$/m.test(c),
-      c => /for order in orders:/.test(c),
-      c => /discounts\.append\(get_discount\(order\)\)/.test(c),
-      c => /print\("Discounts:",\s*discounts\)/.test(c),
-      c => /max\(discounts\)/.test(c),
-      c => /print\("Largest discount:",\s*max\(discounts\)\)/.test(c)
+      c => /print\("WELCOME TO CITY LIBRARY"\)/.test(c),
+      c => /def display_books\(\):/.test(c),
+      c => /for book in books:/.test(c),
+      c => /books\.append\(new_book\)/.test(c) && !/new_books/.test(c),
+      c => /print\("Book added successfully"\)/.test(c),
+      c => /def borrow_book\(\):/.test(c),
+      c => /if book_name in books:/.test(c),
+      c => /borrowed_books\.append\(book_name\)/.test(c) && !/book_names/.test(c),
+      c => /if book_name in borrowed_books:/.test(c),
+      c => /def return_book[\s\S]*?books\.append\(book_name\)/.test(c),
+      c => /def show_borrowed\(\):/.test(c),
+      c => /if len\(borrowed_books\) == 0:/.test(c),
+      c => /while True:/.test(c),
+      c => /elif choice == "6":/.test(c),
+      c => /print\("LIBRARY SYSTEM CLOSED"\)/.test(c)
     ]
   }
 ];
@@ -908,16 +991,21 @@ const ARENA_BUG_DEFINITIONS = [
     { id: 15, title: 'All def colons present', desc: 'All function definitions must have colons: check_balance, deposit_money, withdraw_money, show_menu', expected: 'def check_balance(): / def deposit_money(): / def withdraw_money(): / def show_menu():' }
   ],
   [
-    { id: 1, title: 'Function Colon Syntax', desc: 'Missing colon `:` after `def get_discount(total)`', expected: 'def get_discount(total):' },
-    { id: 2, title: 'If Condition Colon', desc: 'Missing colon `:` after `if total > 1000`', expected: 'if total > 1000:' },
-    { id: 3, title: 'Discount Percentage Rate', desc: 'Used `* 10` instead of `* 0.10` (10% discount rate calculation)', expected: 'return total * 0.10' },
-    { id: 4, title: 'Else Clause Colon', desc: 'Missing colon `:` after `else` keyword', expected: '    else:' },
-    { id: 5, title: 'Else Return Indentation', desc: '`return 0` must be indented under `else` branch (8 spaces)', expected: '        return 0' },
-    { id: 6, title: 'For Loop Colon Syntax', desc: 'Missing colon `:` after `for order in orders`', expected: 'for order in orders:' },
-    { id: 7, title: 'Append Call Parenthesis', desc: 'Unclosed parenthesis in `discounts.append(get_discount(order)`', expected: 'discounts.append(get_discount(order))' },
-    { id: 8, title: 'Print Discounts Parenthesis', desc: 'Unclosed parenthesis in `print("Discounts:", discounts`', expected: 'print("Discounts:", discounts)' },
-    { id: 9, title: 'Typo in max() Argument', desc: 'Used singular `discount` instead of plural `discounts` in `max(discounts)`', expected: 'max(discounts)' },
-    { id: 10, title: 'Max Print Parenthesis', desc: 'Unclosed parenthesis in `print("Largest discount:", max(discounts)`', expected: 'print("Largest discount:", max(discounts))' }
+    { id: 1, title: 'Welcome Print Parenthesis', desc: 'Unclosed parenthesis in `print("WELCOME TO CITY LIBRARY"`', expected: 'print("WELCOME TO CITY LIBRARY")' },
+    { id: 2, title: 'display_books Colon', desc: 'Missing colon `:` after `def display_books()`', expected: 'def display_books():' },
+    { id: 3, title: 'For Loop Variable Typo', desc: 'Used `book` instead of `books` in `for book in book:`', expected: 'for book in books:' },
+    { id: 4, title: 'new_books Variable Typo', desc: 'Used `new_books` instead of `new_book` in `books.append(...)`', expected: 'books.append(new_book)' },
+    { id: 5, title: 'Book Added Print Parenthesis', desc: 'Unclosed parenthesis in `print("Book added successfully"`', expected: 'print("Book added successfully")' },
+    { id: 6, title: 'borrow_book Colon', desc: 'Missing colon `:` after `def borrow_book()`', expected: 'def borrow_book():' },
+    { id: 7, title: 'Borrow If Colon', desc: 'Missing colon `:` after `if book_name in books`', expected: 'if book_name in books:' },
+    { id: 8, title: 'book_names Variable Typo', desc: 'Used `book_names` instead of `book_name` in `borrowed_books.append(...)`', expected: 'borrowed_books.append(book_name)' },
+    { id: 9, title: 'Return If Colon', desc: 'Missing colon `:` after `if book_name in borrowed_books`', expected: 'if book_name in borrowed_books:' },
+    { id: 10, title: 'Return Logic Error', desc: 'Used `books.remove(book_name)` instead of `books.append(book_name)` in `return_book`', expected: 'books.append(book_name)' },
+    { id: 11, title: 'show_borrowed Colon', desc: 'Missing colon `:` after `def show_borrowed()`', expected: 'def show_borrowed():' },
+    { id: 12, title: 'Equality Comparison Operator', desc: 'Used assignment `=` instead of `==` in `if len(borrowed_books) = 0:`', expected: 'if len(borrowed_books) == 0:' },
+    { id: 13, title: 'while True Colon', desc: 'Missing colon `:` after `while True` in `main()`', expected: 'while True:' },
+    { id: 14, title: 'elif choice 6 Colon', desc: 'Missing colon `:` after `elif choice == "6"`', expected: 'elif choice == "6":' },
+    { id: 15, title: 'Closed Print Parenthesis', desc: 'Unclosed parenthesis in `print("LIBRARY SYSTEM CLOSED"`', expected: 'print("LIBRARY SYSTEM CLOSED")' }
   ]
 ];
 
