@@ -1627,7 +1627,7 @@ $('modalPrimary').onclick = async () => {
     if (current < 2) {
       loadRound(current + 1);
     } else {
-      toast('Tournament complete! Outstanding performance.');
+      toast('Event complete! Please wait for the next event.');
     }
     return;
   }
@@ -1743,7 +1743,9 @@ function loadRound(index) {
 
   $('result').className = 'result' + (r.submitted ? ' good' : '');
   $('result').textContent = r.lastResult || (r.submitted
-    ? 'ROUND COMPLETE // Submission recorded. Advance to the next round.'
+    ? (current === 2
+      ? 'EVENT COMPLETE // All 3 rounds submitted. Please wait for the next event!'
+      : 'ROUND COMPLETE // Submission recorded. Advance to the next round.')
     : 'SYSTEM READY // Start the countdown timer, fix the planted errors, and click ★ Check fixes.');
 
   renderLines();
@@ -1863,10 +1865,10 @@ function renderMission() {
   $('roundsCleared').textContent = done;
   if ($('missionScore')) $('missionScore').textContent = `Score: ${totalPts} / ${totalMaxPts} PTS`;
   $('missionFill').style.width = (done / 3 * 100) + '%';
-  $('missionBadge').textContent = done === 3 ? 'MISSION CLEARED' : 'IN PROGRESS';
+  $('missionBadge').textContent = done === 3 ? 'EVENT COMPLETE' : 'IN PROGRESS';
   $('missionBadge').className = 'pill ' + (done === 3 ? 'good' : '');
   $('missionText').textContent = done === 3
-    ? `All 3 rounds cleared! Total Score Gained: ${totalPts} / ${totalMaxPts} PTS.`
+    ? `All 3 rounds completed! Total Score: ${totalPts} / ${totalMaxPts} PTS. Please wait for the next event.`
     : `${done} of 3 rounds submitted. Current Score: ${totalPts} / ${totalMaxPts} PTS. Complete each round to finalize your score.`;
 }
 
@@ -2027,12 +2029,14 @@ $('submitBtn').onclick = async () => {
     const total = activeRound()?.checks?.length || 10;
     const maxPts = total * 10;
 
-    $('modalTitle').textContent = count === total ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted';
-    $('modalText').textContent = `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 competition rounds!'}`;
+    $('modalTitle').textContent = current === 2
+      ? '🎉 Event Complete — Please Wait!'
+      : (count === total ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted');
+    $('modalText').textContent = `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 rounds! Please wait for the next event and further instructions from the organizers.'}`;
     $('participantName').value = participant.name;
     $('teamName').value = participant.team || '';
     $('modalSecondary').style.display = 'none';
-    $('modalPrimary').textContent = current < 2 ? 'Continue to Next Round' : 'View Tournament Results';
+    $('modalPrimary').textContent = current < 2 ? 'Continue to Next Round' : 'Got It';
     modalMode = 'advance';
     $('modal').classList.add('show');
 
