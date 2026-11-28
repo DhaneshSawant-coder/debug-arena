@@ -330,65 +330,214 @@ const norm = s => String(s || '').replace(/\r/g, '').split('\n').map(l => l.trim
 const ROUND_SECONDS = 10 * 60;
 const ARENA_ROUNDS = [
   {
-    name: 'Initialize',
-    file: 'round_01_initialize.py',
-    sample: `# ROUND 01 // INITIALIZE
-# Fix all 10 beginner-level errors.
+    name: 'Student Management',
+    file: 'round_01_student_mgmt.py',
+    sample: `# Student Management System
 
-def calculate_total(price, quantity)
-subtotal = price + quantity
-tax = subtotal * 18
-total = subtotal - tax
-return total
+print("WELCOME TO STUDENT MANAGEMENT SYSTEM")
 
-items = ["keyboard", "mouse", "monitor"]
-for item in items
-    print("Item:", item
+students = []
 
-print("Total:", calculate_total(500, 2)
+def add_student()
+    name = input("Enter student name: ")
+    age = input("Enter student age: ")
+    roll = input("Enter roll number: ")
+
+    age = str(age)
+
+    student = {
+        "name": name,
+        "age": age,
+        "roll": roll
+    }
+
+    student.append(student)
+    print("Student added successfully"
+
+def display_students()
+    print("\\nSTUDENT RECORDS")
+
+    if len(students) == 0
+        print("No students found")
+    else:
+        for student in students:
+            print("Name:", student["Name"])
+            print("Age:", student["age"])
+            print("Roll:", student["roll"])
+
+def search_student()
+    search = input("Enter roll number: ")
+
+    found = False
+
+    for student in students:
+        if student["roll"] == search
+            print("Student Found")
+            print("Name:", student["name"])
+            print("Age:", student["age"])
+            found = True
+
+    if found = False:
+        print("Student not found")
+
+def calculate_average()
+    marks = [80, 75, 90, 85, 70]
+
+    total = sum(mark)
+    average = total / 4
+
+    print("Total Marks:", total)
+    print("Average:", average)
+
+def main():
+    while True
+        print("\\n1. Add Student")
+        print("2. Display Students")
+        print("3. Search Student")
+        print("4. Calculate Average")
+        print("5. Exit")
+
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            add_student()
+
+        elif choice == "2":
+            display_students()
+
+        elif choice == "3"
+            search_student()
+
+        elif choice == "4":
+            calculate_average()
+
+        elif choice == "5":
+            print("Thank you")
+            break
+
+        else:
+            print("Invalid choice")
+
+main()
 `,
     checks: [
-      c => /def calculate_total\(price,\s*quantity\):/.test(c),
-      c => /subtotal\s*=\s*price\s*\*\s*quantity/.test(c),
-      c => /tax\s*=\s*subtotal\s*\*\s*0\.18/.test(c),
-      c => /total\s*=\s*subtotal\s*\+\s*tax/.test(c),
-      c => /for item in items:/.test(c),
-      c => /print\("Item:",\s*item\)/.test(c),
-      c => /print\("Total:",\s*calculate_total\(500,\s*2\)\)/.test(c),
-      c => /^ {4}return total$/m.test(c),
-      c => /^ {4}subtotal =/m.test(c),
-      c => /^ {4}tax =/m.test(c)
+      c => /def add_student\(\):/.test(c),
+      c => /age\s*=\s*int\(age\)/.test(c),
+      c => /students\.append\(student\)/.test(c),
+      c => /print\("Student added successfully"\)/.test(c),
+      c => /def display_students\(\):/.test(c),
+      c => /if len\(students\) == 0:/.test(c),
+      c => /student\["name"\]/.test(c) && !/student\["Name"\]/.test(c),
+      c => /def search_student\(\):/.test(c),
+      c => /if student\["roll"\] == search:/.test(c),
+      c => /if\s+(?:found\s*==\s*False|not\s+found)\s*:/.test(c),
+      c => /def calculate_average\(\):/.test(c),
+      c => /total\s*=\s*sum\(marks\)/.test(c),
+      c => /average\s*=\s*total\s*\/\s*(?:5|len\(marks\))/.test(c),
+      c => /while True:/.test(c),
+      c => /elif choice == "3":/.test(c)
     ]
   },
   {
-    name: 'Deep Debug',
-    file: 'round_02_deep_debug.py',
-    sample: `# ROUND 02 // DEEP DEBUG
-# Fix all 10 beginner-level errors.
+    name: 'Bank Account',
+    file: 'round_02_bank_account.py',
+    sample: `# Bank Account Management System
 
-def find_even_numbers(numbers)
-    result = []
-    for number in numbers
-        if number % 2 = 0:
-            result.append(number)
-    return result
+print("WELCOME TO PYTHON BANK"
 
-scores = [12, 17, 20, 23, 28]
-average = sum(scores) / len(score)
-print("Even values:", find_even_numbers(scores)
-print("Average:", average)
+account_holder = input("Enter account holder name: ")
+
+balance = 5000
+
+def check_balance()
+    print("Account Holder:", account_holders)
+    print("Current Balance:", balance)
+
+def deposit_money():
+    global balance
+
+    amount = input("Enter deposit amount: ")
+    amount = int(amount)
+
+    if amount > 0
+        balance = balance - amount
+        print("Money deposited successfully")
+    else:
+        print("Invalid deposit amount")
+
+def withdraw_money():
+    global blance
+
+    amount = input("Enter withdrawal amount: ")
+    amount = int(amounts)
+
+    if amount > balance:
+        print("Insufficient balance")
+
+    elif amount <= 0:
+        print("Invalid amount")
+
+    else:
+        balance = balance + amount
+        print("Withdrawal successful")
+
+def show_menu()
+    print("\\nBANK MENU")
+    print("1. Check Balance")
+    print("2. Deposit Money")
+    print("3. Withdraw Money")
+    print("4. Account Information")
+    print("5. Exit")
+
+def account_information():
+    print("Holder:", account_holder)
+    print("Balance:", balances)
+
+def main():
+    while True
+        show_menu()
+
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            check_balance()
+
+        elif choice == "2"
+            deposit_money()
+
+        elif choice == "3":
+            withdraw_money()
+
+        elif choice == "4":
+            account_information()
+
+        elif choice == "5":
+            print("Thank you for using Python Bank")
+            break
+
+        else:
+            print("Wrong choice")
+
+main()
+
+print("PROGRAM TERMINATED")
 `,
     checks: [
-      c => /def find_even_numbers\(numbers\):/.test(c),
-      c => /for number in numbers:/.test(c),
-      c => /if number % 2 == 0:/.test(c),
-      c => /^ {12}result\.append\(number\)$/m.test(c),
-      c => /^ {4}return result$/m.test(c),
-      c => /len\(scores\)/.test(c),
-      c => !/len\(score\)/.test(c),
-      c => /print\("Even values:",\s*find_even_numbers\(scores\)\)/.test(c),
-      c => /print\("Average:",\s*average\)/.test(c),
-      c => /average\s*=\s*sum\(scores\)\s*\/\s*len\(scores\)/.test(c)
+      c => /print\("WELCOME TO PYTHON BANK"\)/.test(c),
+      c => /def check_balance\(\):/.test(c),
+      c => /print\("Account Holder:",\s*account_holder\)/.test(c),
+      c => !/account_holders/.test(c),
+      c => /if amount > 0:/.test(c),
+      c => /balance\s*=\s*balance\s*\+\s*amount/.test(c) && /deposit_money/.test(c),
+      c => /global balance/.test(c) && !/global blance/.test(c),
+      c => /int\(amount\)/.test(c) && !/int\(amounts\)/.test(c),
+      c => /balance\s*=\s*balance\s*-\s*amount/.test(c) && /withdraw_money/.test(c),
+      c => /def show_menu\(\):/.test(c),
+      c => /print\("Balance:",\s*balance\)/.test(c) && !/balances/.test(c),
+      c => /while True:/.test(c),
+      c => /elif choice == "2":/.test(c),
+      c => /balance\s*=\s*balance\s*\+\s*amount[\s\S]*?balance\s*=\s*balance\s*-\s*amount|balance\s*=\s*balance\s*-\s*amount[\s\S]*?balance\s*=\s*balance\s*\+\s*amount/.test(c),
+      c => /def check_balance\(\):[\s\S]*?def deposit_money\(\):[\s\S]*?def withdraw_money\(\):/.test(c)
     ]
   },
   {
@@ -426,9 +575,15 @@ print("Largest discount:", max(discount))
   }
 ];
 
-const arenaRoundsMeta = () => ARENA_ROUNDS.map(r => ({ name: r.name, file: r.file, sample: r.sample }));
+const arenaRoundsMeta = () => ARENA_ROUNDS.map(r => ({
+  name: r.name,
+  file: r.file,
+  sample: r.sample,
+  totalErrors: r.checks.length
+}));
 
 function freshArenaRound(idx) {
+  const total = ARENA_ROUNDS[idx]?.checks.length || 10;
   return {
     remaining: ROUND_SECONDS,
     running: false,
@@ -437,7 +592,7 @@ function freshArenaRound(idx) {
     submitted: false,
     expired: false,
     code: ARENA_ROUNDS[idx]?.sample || '',
-    checks: Array(10).fill(false),
+    checks: Array(total).fill(false),
     lastResult: '',
     submittedAt: ''
   };
@@ -446,11 +601,12 @@ function freshArenaRound(idx) {
 function ensureArenaRounds(p) {
   if (!Array.isArray(p.rounds)) p.rounds = [];
   for (let i = 0; i < 3; i++) {
+    const total = ARENA_ROUNDS[i]?.checks.length || 10;
     if (!p.rounds[i] || typeof p.rounds[i] !== 'object') {
       p.rounds[i] = freshArenaRound(i);
     } else {
-      if (!Array.isArray(p.rounds[i].checks) || p.rounds[i].checks.length !== 10) {
-        p.rounds[i].checks = Array(10).fill(false);
+      if (!Array.isArray(p.rounds[i].checks) || p.rounds[i].checks.length !== total) {
+        p.rounds[i].checks = Array(total).fill(false);
       }
       if (typeof p.rounds[i].remaining !== 'number') p.rounds[i].remaining = ROUND_SECONDS;
     }
@@ -623,7 +779,7 @@ app.post('/api/arena/reset', arenaAuth, (req, res) => {
   if (r.submitted || r.expired) return res.status(400).json({ error: 'This round is locked' });
 
   r.code = ARENA_ROUNDS[idx].sample;
-  r.checks = Array(10).fill(false);
+  r.checks = Array(ARENA_ROUNDS[idx].checks.length).fill(false);
   r.lastResult = 'Starter code restored. Fixes reset for this round.';
   p.lastActive = arenaStamp();
   save();
@@ -647,13 +803,15 @@ app.post('/api/arena/check', arenaAuth, (req, res) => {
     try { return !!fn(code); } catch (e) { return false; }
   });
 
+  const total = ARENA_ROUNDS[idx].checks.length;
+  const maxPts = total * 10;
   const count = r.checks.filter(Boolean).length;
   const points = count * 10;
 
-  if (count === 10) {
-    r.lastResult = `★ ALL 10 TARGET FIXES VALIDATED!\nPoints Gained: +100 PTS (10/10 bugs fixed)\nStatus: 100% Cleared\nAll errors have been resolved. You can now click "Submit round" to lock in your score${idx < 2 ? ` and unlock Round 0${idx + 2}` : ''}.`;
+  if (count === total) {
+    r.lastResult = `★ ALL ${total} TARGET FIXES VALIDATED!\nPoints Gained: +${maxPts} PTS (${total}/${total} bugs fixed)\nStatus: 100% Cleared\nAll errors have been resolved. You can now click "Submit round" to lock in your score${idx < 2 ? ` and unlock Round 0${idx + 2}` : ''}.`;
   } else {
-    r.lastResult = `VALIDATION RESULT: ${count}/10 fixes detected.\nPoints Gained: +${points} / 100 PTS\nStatus: ${10 - count} bug(s) remaining.\n\n(Competition mode: specific bug hints are hidden. Inspect your code carefully.)`;
+    r.lastResult = `VALIDATION RESULT: ${count}/${total} fixes detected.\nPoints Gained: +${points} / ${maxPts} PTS\nStatus: ${total - count} bug(s) remaining.\n\n(Competition mode: specific bug hints are hidden. Inspect your code carefully.)`;
   }
 
   p.lastActive = arenaStamp();
@@ -687,13 +845,15 @@ app.post('/api/arena/submit', arenaAuth, (req, res) => {
     });
   }
 
+  const total = ARENA_ROUNDS[idx].checks.length;
+  const maxPts = total * 10;
   const count = r.checks.filter(Boolean).length;
   const points = count * 10;
   r.submitted = true;
   r.running = false;
   r.startedAt = null;
   r.submittedAt = arenaStamp();
-  r.lastResult = `ROUND SUBMITTED // Points Gained: +${points} / 100 PTS (${count}/10 fixes locked in at ${r.submittedAt}).`;
+  r.lastResult = `ROUND SUBMITTED // Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes locked in at ${r.submittedAt}).`;
 
   p.lastActive = arenaStamp();
   p.lastHeartbeat = Date.now();
@@ -714,28 +874,38 @@ app.post('/api/arena/run', arenaAuth, async (req, res) => {
 
 const ARENA_BUG_DEFINITIONS = [
   [
-    { id: 1, title: 'Function Declaration Colon', desc: 'Missing colon `:` after `def calculate_total(price, quantity)`', expected: 'def calculate_total(price, quantity):' },
-    { id: 2, title: 'Subtotal Math Operator', desc: 'Used addition `+` instead of multiplication `*` (`price * quantity`)', expected: 'subtotal = price * quantity' },
-    { id: 3, title: 'Tax Multiplier Rate', desc: 'Used `* 18` instead of `* 0.18` (18% tax rate calculation)', expected: 'tax = subtotal * 0.18' },
-    { id: 4, title: 'Total Calculation Logic', desc: 'Subtracted tax `- tax` instead of adding `+ tax`', expected: 'total = subtotal + tax' },
-    { id: 5, title: 'For Loop Colon', desc: 'Missing colon `:` after `for item in items`', expected: 'for item in items:' },
-    { id: 6, title: 'Print Parenthesis (Loop)', desc: 'Unclosed parenthesis in loop print: `print("Item:", item`', expected: 'print("Item:", item)' },
-    { id: 7, title: 'Print Parenthesis (Call)', desc: 'Unclosed parenthesis in calculation print: `print("Total:", calculate_total(...)`', expected: 'print("Total:", calculate_total(500, 2))' },
-    { id: 8, title: 'Return Statement Indentation', desc: '`return total` is not indented 4 spaces inside function body', expected: '    return total' },
-    { id: 9, title: 'Subtotal Line Indentation', desc: '`subtotal = ...` is not indented 4 spaces inside function body', expected: '    subtotal = price * quantity' },
-    { id: 10, title: 'Tax Line Indentation', desc: '`tax = ...` is not indented 4 spaces inside function body', expected: '    tax = subtotal * 0.18' }
+    { id: 1, title: 'add_student Colon', desc: 'Missing colon `:` after `def add_student()`', expected: 'def add_student():' },
+    { id: 2, title: 'Age Type Conversion', desc: 'Used `str(age)` instead of `int(age)`', expected: 'age = int(age)' },
+    { id: 3, title: 'List Append Target', desc: 'Called `student.append(student)` instead of `students.append(student)`', expected: 'students.append(student)' },
+    { id: 4, title: 'Print Closing Parenthesis', desc: 'Unclosed parenthesis in `print("Student added successfully"`', expected: 'print("Student added successfully")' },
+    { id: 5, title: 'display_students Colon', desc: 'Missing colon `:` after `def display_students()`', expected: 'def display_students():' },
+    { id: 6, title: 'If Length Colon', desc: 'Missing colon `:` after `if len(students) == 0`', expected: 'if len(students) == 0:' },
+    { id: 7, title: 'Dictionary Key Case', desc: 'Used `student["Name"]` instead of lowercase `student["name"]`', expected: 'print("Name:", student["name"])' },
+    { id: 8, title: 'search_student Colon', desc: 'Missing colon `:` after `def search_student()`', expected: 'def search_student():' },
+    { id: 9, title: 'Search If Colon', desc: 'Missing colon `:` after `if student["roll"] == search`', expected: 'if student["roll"] == search:' },
+    { id: 10, title: 'Equality Comparison', desc: 'Used assignment `=` instead of `==` in `if found = False:`', expected: 'if found == False:' },
+    { id: 11, title: 'calculate_average Colon', desc: 'Missing colon `:` after `def calculate_average()`', expected: 'def calculate_average():' },
+    { id: 12, title: 'Marks Variable Typo', desc: 'Used `sum(mark)` instead of `sum(marks)`', expected: 'total = sum(marks)' },
+    { id: 13, title: 'Average Divisor', desc: 'Divided by `4` instead of `5` (5 items in marks)', expected: 'average = total / 5' },
+    { id: 14, title: 'While Loop Colon', desc: 'Missing colon `:` after `while True`', expected: 'while True:' },
+    { id: 15, title: 'Elif Choice 3 Colon', desc: 'Missing colon `:` after `elif choice == "3"`', expected: 'elif choice == "3":' }
   ],
   [
-    { id: 1, title: 'Function Colon Syntax', desc: 'Missing colon `:` after `def find_even_numbers(numbers)`', expected: 'def find_even_numbers(numbers):' },
-    { id: 2, title: 'For Loop Colon Syntax', desc: 'Missing colon `:` after `for number in numbers`', expected: 'for number in numbers:' },
-    { id: 3, title: 'Equality Comparison Operator', desc: 'Used assignment `=` instead of comparison `==` in if statement', expected: 'if number % 2 == 0:' },
-    { id: 4, title: 'Result Append Indentation', desc: '`result.append(number)` not indented within `if` block (12 spaces)', expected: '            result.append(number)' },
-    { id: 5, title: 'Return Indentation', desc: '`return result` not indented under function scope (4 spaces)', expected: '    return result' },
-    { id: 6, title: 'Typo in len() Argument', desc: 'Used singular `score` instead of plural `scores` in `len(scores)`', expected: 'len(scores)' },
-    { id: 7, title: 'Residual Typo Fix', desc: 'Lingering `len(score)` reference present in script', expected: 'No references to singular score' },
-    { id: 8, title: 'Print Call Parenthesis', desc: 'Unclosed parenthesis in `print("Even values:", find_even_numbers(...)`', expected: 'print("Even values:", find_even_numbers(scores))' },
-    { id: 9, title: 'Average Print Parenthesis', desc: 'Unclosed parenthesis in `print("Average:", average`', expected: 'print("Average:", average)' },
-    { id: 10, title: 'Average Math Formula', desc: 'Average formula incorrect: must be `sum(scores) / len(scores)`', expected: 'average = sum(scores) / len(scores)' }
+    { id: 1, title: 'Welcome Print Parenthesis', desc: 'Unclosed parenthesis in `print("WELCOME TO PYTHON BANK"`', expected: 'print("WELCOME TO PYTHON BANK")' },
+    { id: 2, title: 'check_balance Colon', desc: 'Missing colon `:` after `def check_balance()`', expected: 'def check_balance():' },
+    { id: 3, title: 'account_holder Typo', desc: 'Used `account_holders` (plural) instead of `account_holder`', expected: 'print("Account Holder:", account_holder)' },
+    { id: 4, title: 'Remove account_holders', desc: 'All uses of `account_holders` must be replaced with `account_holder`', expected: 'No reference to account_holders anywhere' },
+    { id: 5, title: 'Deposit If Colon', desc: 'Missing colon `:` after `if amount > 0` in deposit_money', expected: 'if amount > 0:' },
+    { id: 6, title: 'Deposit Logic Error', desc: 'Deposit subtracts balance instead of adding: `balance - amount` → `balance + amount`', expected: 'balance = balance + amount' },
+    { id: 7, title: 'global blance Typo', desc: 'Typo in withdraw_money: `global blance` should be `global balance`', expected: 'global balance' },
+    { id: 8, title: 'int(amounts) Typo', desc: 'Used `int(amounts)` instead of `int(amount)` in withdraw_money', expected: 'amount = int(amount)' },
+    { id: 9, title: 'Withdraw Logic Error', desc: 'Withdraw adds balance instead of subtracting: `balance + amount` → `balance - amount`', expected: 'balance = balance - amount' },
+    { id: 10, title: 'show_menu Colon', desc: 'Missing colon `:` after `def show_menu()`', expected: 'def show_menu():' },
+    { id: 11, title: 'balances Typo', desc: 'Used `balances` instead of `balance` in account_information', expected: 'print("Balance:", balance)' },
+    { id: 12, title: 'while True Colon', desc: 'Missing colon `:` after `while True` in main', expected: 'while True:' },
+    { id: 13, title: 'elif choice 2 Colon', desc: 'Missing colon `:` after `elif choice == "2"`', expected: 'elif choice == "2":' },
+    { id: 14, title: 'Deposit adds Balance', desc: 'Confirm deposit correctly adds: balance = balance + amount in deposit_money', expected: 'balance = balance + amount inside deposit_money' },
+    { id: 15, title: 'All def colons present', desc: 'All function definitions must have colons: check_balance, deposit_money, withdraw_money, show_menu', expected: 'def check_balance(): / def deposit_money(): / def withdraw_money(): / def show_menu():' }
   ],
   [
     { id: 1, title: 'Function Colon Syntax', desc: 'Missing colon `:` after `def get_discount(total)`', expected: 'def get_discount(total):' },

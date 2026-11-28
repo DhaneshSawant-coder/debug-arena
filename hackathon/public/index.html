@@ -1110,7 +1110,7 @@ button { cursor: pointer; }
       <div class="hero-stats">
         <div class="stat"><strong id="heroPointsEarned">0</strong><span>POINTS GAINED</span></div>
         <div class="stat"><strong>30<span style="font-size:12px"> MIN</span></strong><span>TOTAL TIME</span></div>
-        <div class="stat"><strong>300</strong><span>MAX SCORE</span></div>
+        <div class="stat"><strong id="heroMaxScore">350</strong><span>MAX SCORE</span></div>
       </div>
     </section>
 
@@ -1224,17 +1224,17 @@ button { cursor: pointer; }
           <div class="panel-head">
             <div>
               <div class="panel-title">POINTS & FIX TRACKER</div>
-              <div class="panel-sub">10 pts per resolved bug · 100 pts per round</div>
+              <div class="panel-sub" id="trackerSub">10 pts per resolved bug</div>
             </div>
-            <span class="pill" id="foundBadge">0 / 10 FIXED</span>
+            <span class="pill" id="foundBadge">0 / 15 FIXED</span>
           </div>
           <div class="body-pad">
             <div class="count-row">
               <div>
                 <div class="muted">POINTS GAINED THIS ROUND</div>
-                <div class="count-big"><span id="pointsGained">0</span><small class="muted"> / 100 PTS</small></div>
+                <div class="count-big"><span id="pointsGained">0</span><small class="muted" id="roundMaxPtsLabel"> / 150 PTS</small></div>
               </div>
-              <div class="muted" id="totalScoreLabel">Total: 0 / 300 PTS</div>
+              <div class="muted" id="totalScoreLabel">Total: 0 / 350 PTS</div>
             </div>
             <div class="progress-line">
               <div class="progress-fill" id="progressFill"></div>
@@ -1760,10 +1760,16 @@ function loadRound(index) {
 
 function renderRoundCards() {
   const p = ensureP();
-  if (!p) return;
-
   [0, 1, 2].forEach(i => {
     const btn = $('roundBtn' + i);
+    const meta = rounds[i] || {};
+    const totalErr = meta.totalErrors || p?.rounds?.[i]?.checks?.length || (i === 0 ? 15 : 10);
+    const strong = btn.querySelector('strong');
+    const small = btn.querySelector('small');
+    if (strong && meta.name) strong.textContent = meta.name;
+    if (small) small.textContent = `10 MIN · ${totalErr} ERRORS`;
+
+    if (!p) return;
     const r = p.rounds[i];
     const prevDone = i === 0 || p.rounds[i - 1].submitted;
 
@@ -1787,8 +1793,9 @@ function renderChecks() {
   if (!r) return;
   const list = $('challengeList');
   list.innerHTML = '';
+  const total = r.checks.length;
 
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < total; i++) {
     const isFixed = r.checks[i];
     const item = document.createElement('div');
     item.className = 'challenge-item' + (isFixed ? ' solved' : '');
@@ -1804,23 +1811,36 @@ function renderChecks() {
   }
 }
 
+function getTotalMaxPts(p) {
+  if (p && Array.isArray(p.rounds)) {
+    return p.rounds.reduce((sum, rnd) => sum + ((rnd.checks?.length || 10) * 10), 0);
+  }
+  return rounds.reduce((sum, m) => sum + ((m.totalErrors || 10) * 10), 0);
+}
+
 function renderTracker() {
   const r = activeRound();
   if (!r) return;
   const p = ensureP();
+  const total = r.checks.length;
+  const roundMaxPts = total * 10;
   const count = r.checks.filter(Boolean).length;
   const roundPts = count * 10;
 
+  const totalMaxPts = getTotalMaxPts(p);
   const totalPts = p ? p.rounds.reduce((sum, rnd) => sum + (rnd.checks || []).filter(Boolean).length * 10, 0) : roundPts;
 
-  $('foundBadge').textContent = `${count} / 10 FIXED`;
-  $('foundBadge').className = 'pill ' + (count === 10 ? 'good' : count > 0 ? '' : 'warn');
+  $('foundBadge').textContent = `${count} / ${total} FIXED`;
+  $('foundBadge').className = 'pill ' + (count === total ? 'good' : count > 0 ? '' : 'warn');
 
+  if ($('trackerSub')) $('trackerSub').textContent = `10 pts per resolved bug · ${roundMaxPts} pts this round`;
+  if ($('roundMaxPtsLabel')) $('roundMaxPtsLabel').textContent = ` / ${roundMaxPts} PTS`;
+  if ($('heroMaxScore')) $('heroMaxScore').textContent = String(totalMaxPts);
   if ($('pointsGained')) $('pointsGained').textContent = String(roundPts);
-  if ($('totalScoreLabel')) $('totalScoreLabel').textContent = `Total: ${totalPts} / 300 PTS`;
+  if ($('totalScoreLabel')) $('totalScoreLabel').textContent = `Total: ${totalPts} / ${totalMaxPts} PTS`;
   if ($('heroPointsEarned')) $('heroPointsEarned').textContent = String(totalPts);
   if ($('pointsPill')) $('pointsPill').textContent = `+${roundPts} PTS GAINED`;
-  if ($('progressFill')) $('progressFill').style.width = `${count * 10}%`;
+  if ($('progressFill')) $('progressFill').style.width = `${total ? (count / total) * 100 : 0}%`;
 
   const grid = $('errorGrid');
   grid.innerHTML = '';
@@ -1837,16 +1857,17 @@ function renderMission() {
   const p = ensureP();
   if (!p) return;
   const done = p.rounds.filter(r => r.submitted).length;
+  const totalMaxPts = getTotalMaxPts(p);
   const totalPts = p.rounds.reduce((sum, rnd) => sum + (rnd.checks || []).filter(Boolean).length * 10, 0);
 
   $('roundsCleared').textContent = done;
-  if ($('missionScore')) $('missionScore').textContent = `Score: ${totalPts} / 300 PTS`;
+  if ($('missionScore')) $('missionScore').textContent = `Score: ${totalPts} / ${totalMaxPts} PTS`;
   $('missionFill').style.width = (done / 3 * 100) + '%';
   $('missionBadge').textContent = done === 3 ? 'MISSION CLEARED' : 'IN PROGRESS';
   $('missionBadge').className = 'pill ' + (done === 3 ? 'good' : '');
   $('missionText').textContent = done === 3
-    ? `All 3 rounds cleared! Total Score Gained: ${totalPts} / 300 PTS.`
-    : `${done} of 3 rounds submitted. Current Score: ${totalPts} / 300 PTS. Complete each round to finalize your score.`;
+    ? `All 3 rounds cleared! Total Score Gained: ${totalPts} / ${totalMaxPts} PTS.`
+    : `${done} of 3 rounds submitted. Current Score: ${totalPts} / ${totalMaxPts} PTS. Complete each round to finalize your score.`;
 }
 
 // ==========================================
@@ -2003,9 +2024,11 @@ $('submitBtn').onclick = async () => {
     });
     const count = resp.count;
     const points = resp.points;
+    const total = activeRound()?.checks?.length || 10;
+    const maxPts = total * 10;
 
-    $('modalTitle').textContent = count === 10 ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted';
-    $('modalText').textContent = `Points Gained: +${points} / 100 PTS (${count}/10 fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 competition rounds!'}`;
+    $('modalTitle').textContent = count === total ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted';
+    $('modalText').textContent = `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 competition rounds!'}`;
     $('participantName').value = participant.name;
     $('teamName').value = participant.team || '';
     $('modalSecondary').style.display = 'none';
@@ -2224,8 +2247,9 @@ function showMissedBugsModal(participantId, roundIdx) {
   const roundName = rounds[roundIdx]?.name || `Round 0${roundIdx + 1}`;
   const r = p.rounds?.[roundIdx] || freshRound();
   const checks = r.checks || Array(10).fill(false);
+  const total = checks.length;
   const fixedCount = checks.filter(Boolean).length;
-  const missedCount = 10 - fixedCount;
+  const missedCount = total - fixedCount;
   const bugDefs = serverAdminData?.bugDefinitions?.[roundIdx] || [];
 
   $('inspectRoundPill').textContent = `ROUND 0${roundIdx + 1} // ${roundName.toUpperCase()}`;
@@ -2237,15 +2261,15 @@ function showMissedBugsModal(participantId, roundIdx) {
   $('inspectSummary').innerHTML = `
     <div style="background:#ff718b14; border:1px solid #ff718b55; border-radius:8px; padding:8px 14px;">
       <span style="font-size:10px; color:#ff9eb0; font-family:'JetBrains Mono';">MISSED BUGS</span>
-      <div style="font-size:18px; font-weight:800; color:var(--red);">${missedCount} / 10</div>
+      <div style="font-size:18px; font-weight:800; color:var(--red);">${missedCount} / ${total}</div>
     </div>
     <div style="background:#5cf0b314; border:1px solid #5cf0b355; border-radius:8px; padding:8px 14px;">
       <span style="font-size:10px; color:#5cf0b3; font-family:'JetBrains Mono';">VALIDATED FIXES</span>
-      <div style="font-size:18px; font-weight:800; color:var(--green);">${fixedCount} / 10</div>
+      <div style="font-size:18px; font-weight:800; color:var(--green);">${fixedCount} / ${total}</div>
     </div>
     <div style="background:#23334b33; border:1px solid var(--line); border-radius:8px; padding:8px 14px;">
       <span style="font-size:10px; color:var(--muted); font-family:'JetBrains Mono';">STAGE SCORE</span>
-      <div style="font-size:18px; font-weight:800; color:var(--cyan);">${fixedCount * 10} / 100 PTS</div>
+      <div style="font-size:18px; font-weight:800; color:var(--cyan);">${fixedCount * 10} / ${total * 10} PTS</div>
     </div>
   `;
 
@@ -2322,15 +2346,16 @@ function renderAdminDashboard() {
     for (let i = 0; i < 3; i++) {
       const r = p.rounds?.[i] || freshRound();
       const checks = r.checks || Array(10).fill(false);
+      const total = checks.length;
       const n = checks.filter(Boolean).length;
-      const missedCount = 10 - n;
-      const isCleared = r.submitted && n === 10;
+      const missedCount = total - n;
+      const isCleared = r.submitted && n === total;
       const statusText = isCleared ? 'CLEARED' : r.submitted ? 'SUBMITTED' : r.running ? 'RUNNING' : r.started ? 'STARTED' : 'PENDING';
       const statusClass = isCleared ? '' : r.submitted ? 'warn' : 'pending';
 
-      // 10 Mini Bug Chips
+      // Mini Bug Chips
       let chipsHtml = '<div class="bug-mini-grid">';
-      for (let c = 0; c < 10; c++) {
+      for (let c = 0; c < total; c++) {
         const isFix = !!checks[c];
         const bugMeta = serverAdminData?.bugDefinitions?.[i]?.[c];
         const chipClass = isFix ? 'fixed' : (r.started || r.submitted) ? 'missed' : 'pending';
@@ -2343,12 +2368,12 @@ function renderAdminDashboard() {
       if ((r.started || r.submitted) && missedCount > 0) {
         actionHtml = `<button class="btn-missed" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">🔍 View Missed (${missedCount})</button>`;
       } else if (isCleared) {
-        actionHtml = `<div class="btn-all-cleared" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">★ 10/10 Perfect</div>`;
+        actionHtml = `<div class="btn-all-cleared" onclick="showMissedBugsModal('${escapeHtml(p.id)}', ${i})">★ ${total}/${total} Perfect</div>`;
       }
 
       rHtml += `<td>
         <span class="stage-status ${statusClass}">${statusText}</span>
-        <span style="color:var(--muted); font-size:10.5px; margin-left:5px;">${n}/10 fixes</span>
+        <span style="color:var(--muted); font-size:10.5px; margin-left:5px;">${n}/${total} fixes</span>
         ${chipsHtml}
         ${actionHtml}
       </td>`;
@@ -2505,17 +2530,18 @@ $('exportCsvBtn').onclick = () => {
       });
       rData.push(
         r.submitted ? 'Submitted' : r.expired ? 'Expired' : r.started ? 'Started' : 'Not started',
-        checks.filter(Boolean).length + '/10',
-        missedBugs.length ? missedBugs.join('; ') : 'None (10/10 Cleared)'
+        checks.filter(Boolean).length + '/' + checks.length,
+        missedBugs.length ? missedBugs.join('; ') : `None (${checks.length}/${checks.length} Cleared)`
       );
     }
+    const totalTargets = rr.reduce((sum, r) => sum + (r.checks?.length || 10), 0) || 35;
     const totalFixes = rr.reduce((sum, r) => sum + (r.checks || []).filter(Boolean).length, 0);
     const row = [
       p.name,
       p.team || '',
       p.isOnline ? 'Online' : 'Offline',
       ...rData,
-      totalFixes + '/30',
+      totalFixes + '/' + totalTargets,
       (totalFixes * 10) + ' PTS',
       p.lastActive || ''
     ];
