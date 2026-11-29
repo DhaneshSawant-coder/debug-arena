@@ -673,6 +673,41 @@ button { cursor: pointer; }
   line-height: 1.65;
   margin-top: 13px;
 }
+.notice.highlight-wait {
+  border: 1.5px solid #ffd166;
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.16), rgba(50, 232, 168, 0.10));
+  color: #fff3cc;
+  font-weight: 700;
+  font-size: 11.5px;
+  box-shadow: 0 0 20px rgba(255, 209, 102, 0.22);
+}
+.wait-banner {
+  display: none;
+  margin: 0 0 16px;
+  padding: 16px 20px;
+  border-radius: 14px;
+  border: 1.5px solid #ffd166;
+  background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(50, 232, 168, 0.12));
+  box-shadow: 0 0 28px rgba(255, 209, 102, 0.22);
+  color: #fff6d6;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.wait-banner.show {
+  display: flex;
+}
+.wait-banner strong {
+  display: block;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: #ffd166;
+  margin-bottom: 4px;
+}
+.wait-banner span {
+  font-size: 12px;
+  color: #eaf2ff;
+}
 .bottom-grid {
   display: grid;
   grid-template-columns: 1.2fr .8fr;
@@ -1113,6 +1148,14 @@ button { cursor: pointer; }
         <div class="stat"><strong id="heroMaxScore">350</strong><span>MAX SCORE</span></div>
       </div>
     </section>
+
+    <div class="wait-banner" id="waitNextEventBanner" role="status" aria-live="polite">
+      <div>
+        <strong>⏳ EVENT COMPLETE — PLEASE WAIT FOR THE NEXT EVENT</strong>
+        <span id="waitBannerDetail">All 3 rounds have been submitted. Please stay ready and wait for further instructions from the organizers.</span>
+      </div>
+      <span class="pill good">ALL ROUNDS DONE</span>
+    </div>
 
     <!-- ROUND TRACKER (PROGRESSION LOCK SYSTEM) -->
     <nav class="round-track" aria-label="Challenge rounds">
@@ -1867,9 +1910,18 @@ function renderMission() {
   $('missionFill').style.width = (done / 3 * 100) + '%';
   $('missionBadge').textContent = done === 3 ? 'EVENT COMPLETE' : 'IN PROGRESS';
   $('missionBadge').className = 'pill ' + (done === 3 ? 'good' : '');
-  $('missionText').textContent = done === 3
-    ? `All 3 rounds completed! Total Score: ${totalPts} / ${totalMaxPts} PTS. Please wait for the next event.`
+  $('missionText').classList.toggle('highlight-wait', done === 3);
+  $('missionText').innerHTML = done === 3
+    ? `All 3 rounds completed! Total Score: ${totalPts} / ${totalMaxPts} PTS.<br><strong style="color:#ffd166;">⏳ Please wait for the next event and further instructions from the organizers.</strong>`
     : `${done} of 3 rounds submitted. Current Score: ${totalPts} / ${totalMaxPts} PTS. Complete each round to finalize your score.`;
+
+  const waitBanner = $('waitNextEventBanner');
+  if (waitBanner) {
+    waitBanner.classList.toggle('show', done === 3);
+    if (done === 3 && $('waitBannerDetail')) {
+      $('waitBannerDetail').textContent = `All 3 rounds submitted (Total Score: ${totalPts} / ${totalMaxPts} PTS). Please stay ready and wait for the next event.`;
+    }
+  }
 }
 
 // ==========================================
@@ -2032,7 +2084,9 @@ $('submitBtn').onclick = async () => {
     $('modalTitle').textContent = current === 2
       ? '🎉 Event Complete — Please Wait!'
       : (count === total ? '🎉 Round 0' + (current + 1) + ' Cleared!' : 'Round 0' + (current + 1) + ' Submitted');
-    $('modalText').textContent = `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated). ${current < 2 ? 'Round 0' + (current + 2) + ' is now unlocked.' : 'You have completed all 3 rounds! Please wait for the next event and further instructions from the organizers.'}`;
+    $('modalText').innerHTML = current < 2
+      ? `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated). Round 0${current + 2} is now unlocked.`
+      : `Points Gained: +${points} / ${maxPts} PTS (${count}/${total} fixes validated).<div class="notice highlight-wait" style="margin-top:10px;">⏳ You have completed all 3 rounds! Please wait for the next event and further instructions from the organizers.</div>`;
     $('participantName').value = participant.name;
     $('teamName').value = participant.team || '';
     $('modalSecondary').style.display = 'none';
